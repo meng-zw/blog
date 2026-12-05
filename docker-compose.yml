@@ -7,6 +7,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-blog}
       POSTGRES_USER: ${POSTGRES_USER:-blog_app}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+
       TZ: Asia/Shanghai
     volumes: ["postgres-data:/var/lib/postgresql/data"]
     healthcheck:
@@ -17,6 +18,7 @@ services:
       start_period: 30s
     networks: [internal]
   api:
+    image: ${BLOG_IMAGE_REPOSITORY:-xiaom-blog}:api-${BLOG_IMAGE_TAG:-latest}
     depends_on:
       db: { condition: service_healthy }
     build: { context: ./blog-backend }
@@ -26,6 +28,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-blog}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-blog_app}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+
       BLOG_ADMIN_USERNAME: ${BLOG_ADMIN_USERNAME:?set BLOG_ADMIN_USERNAME}
       BLOG_ADMIN_PASSWORD: ${BLOG_ADMIN_PASSWORD:?set BLOG_ADMIN_PASSWORD}
       BLOG_ADMIN_DISPLAY_NAME: ${BLOG_ADMIN_DISPLAY_NAME:?set BLOG_ADMIN_DISPLAY_NAME}
@@ -78,6 +81,7 @@ services:
     networks: [internal]
   web:
     build: { context: ./blog-frontend }
+    image: ${BLOG_IMAGE_REPOSITORY:-crpi-p853hywlwywfu2no.cn-hangzhou.personal.cr.aliyuncs.com/mengzw/my-storehouse}:web-${BLOG_IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       BACKEND_HOST: api
