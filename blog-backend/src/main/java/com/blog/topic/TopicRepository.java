@@ -18,10 +18,10 @@ public interface TopicRepository extends JpaRepository<Topic, Long> {
 
     @EntityGraph(attributePaths = {"coverMedia"})
     @Query(value = "select topic from Topic topic where (:status is null or topic.status = :status) "
-            + "and (:keyword is null or lower(topic.name) like lower(concat('%', :keyword, '%'))) "
+            + "and (cast(:keyword as string) is null or lower(topic.name) like lower(concat('%', cast(:keyword as string), '%'))) "
             + "order by topic.sortOrder asc, topic.id asc",
             countQuery = "select count(topic) from Topic topic where (:status is null or topic.status = :status) "
-                    + "and (:keyword is null or lower(topic.name) like lower(concat('%', :keyword, '%')))")
+                    + "and (cast(:keyword as string) is null or lower(topic.name) like lower(concat('%', cast(:keyword as string), '%')))")
     Page<Topic> findAdminPage(@Param("status") TopicStatus status, @Param("keyword") String keyword, Pageable pageable);
 
     @EntityGraph(attributePaths = {"coverMedia"})

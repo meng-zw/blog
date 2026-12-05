@@ -13,7 +13,7 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
     boolean existsBySlug(String slug);
     List<Tag> findAllByOrderByNameAsc();
     Page<Tag> findAllByOrderByNameAsc(Pageable pageable);
-    @Query("select tag from TaxonomyTag tag where :keyword is null or lower(tag.name) like lower(concat('%', :keyword, '%')) order by tag.name asc")
+    @Query("select tag from TaxonomyTag tag where cast(:keyword as string) is null or lower(tag.name) like lower(concat('%', cast(:keyword as string), '%')) order by tag.name asc")
     Page<Tag> findAdminPage(String keyword, Pageable pageable);
 
     @Query(value = "select count(*) from article_tag where tag_id = :tagId", nativeQuery = true)

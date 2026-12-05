@@ -20,7 +20,7 @@ class ToolRepositoryVisibilityContractTest {
                 "tool.publishedAt <= :now",
                 "category.slug = :categorySlug",
                 "tag.slug = :tagSlug",
-                "lower(tool.name) like lower(concat('%', :keyword, '%'))",
-                "lower(tool.summary) like lower(concat('%', :keyword, '%'))");
+                "lower(tool.name) like lower(concat('%', cast(:keyword as string), '%'))",
+                "lower(tool.summary) like lower(concat('%', cast(:keyword as string), '%'))");
     }
 }

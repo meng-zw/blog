@@ -26,8 +26,8 @@ public interface ArticleRepository extends JpaRepository<Article, Long> {
             + "and (:tagSlug is null or tag.slug = :tagSlug) "
             + "and (:topicSlug is null or (topic.slug = :topicSlug "
             + "and topic.status = com.blog.topic.TopicStatus.PUBLISHED)) "
-            + "and (:keyword is null or lower(article.title) like lower(concat('%', :keyword, '%')) "
-            + "or lower(article.summary) like lower(concat('%', :keyword, '%')))")
+            + "and (cast(:keyword as string) is null or lower(article.title) like lower(concat('%', cast(:keyword as string), '%')) "
+            + "or lower(article.summary) like lower(concat('%', cast(:keyword as string), '%')))")
     Page<Article> findPublicPage(@Param("contentType") ContentType contentType,
                                  @Param("categorySlug") String categorySlug,
                                  @Param("tagSlug") String tagSlug,
@@ -38,7 +38,7 @@ public interface ArticleRepository extends JpaRepository<Article, Long> {
 
     @Query("select article from PublishingArticle article where (:status is null or article.status = :status) "
             + "and (:contentType is null or article.contentType = :contentType) "
-            + "and (:keyword is null or lower(article.title) like lower(concat('%', :keyword, '%')))")
+            + "and (cast(:keyword as string) is null or lower(article.title) like lower(concat('%', cast(:keyword as string), '%')))")
     Page<Article> findAdminPage(@Param("status") ArticleStatus status,
                                 @Param("contentType") ContentType contentType,
                                 @Param("keyword") String keyword,

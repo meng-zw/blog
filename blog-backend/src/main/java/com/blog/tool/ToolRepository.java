@@ -20,8 +20,8 @@ public interface ToolRepository extends JpaRepository<Tool, Long> {
             + "where tool.status = com.blog.tool.ToolStatus.PUBLISHED and tool.publishedAt <= :now "
             + "and (:categorySlug is null or category.slug = :categorySlug) "
             + "and (:tagSlug is null or tag.slug = :tagSlug) "
-            + "and (:keyword is null or lower(tool.name) like lower(concat('%', :keyword, '%')) "
-            + "or lower(tool.summary) like lower(concat('%', :keyword, '%')))" )
+            + "and (cast(:keyword as string) is null or lower(tool.name) like lower(concat('%', cast(:keyword as string), '%')) "
+            + "or lower(tool.summary) like lower(concat('%', cast(:keyword as string), '%')))" )
     Page<Tool> findPublicPage(@Param("categorySlug") String categorySlug, @Param("tagSlug") String tagSlug,
                               @Param("keyword") String keyword, @Param("now") Instant now, Pageable pageable);
 
