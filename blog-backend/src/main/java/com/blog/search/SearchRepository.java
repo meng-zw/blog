@@ -59,7 +59,7 @@ public class SearchRepository {
                    OR LOWER(COALESCE(tl.summary, '')) LIKE :pattern ESCAPE '!'
                    OR LOWER(COALESCE(tl.description_markdown, '')) LIKE :pattern ESCAPE '!')
             ) combined
-            ORDER BY relevance ASC, sort_time DESC, result_type ASC, entity_id DESC
+            ORDER BY relevance ASC, sort_time DESC NULLS LAST, result_type ASC, entity_id DESC
             LIMIT :limit OFFSET :offset
             """;
 

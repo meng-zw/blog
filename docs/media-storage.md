@@ -129,15 +129,13 @@ V8 以前的历史媒体可能没有 `uploaded_by_id`。仅当系统仍只有一
 
 ## 迁移与切换 provider
 
-V13 使用存储生成的 SHA-256 `location_hash` 唯一标识 `(provider,bucket,storage_key)`，避免 MySQL/InnoDB 对 `utf8mb4` 长复合索引的 3072 字节限制。三个组件按 UTF-8 字节长度前缀编码后再哈希，不依赖可出现在值中的分隔符。全新安装会直接执行已审查的 V9/V13 迁移，不需要修复 Flyway 历史。
-
-若某个已有安装已经把旧版 V9 checksum 记录在 `flyway_schema_history`，升级前必须先备份数据库，在非生产副本演练，然后部署成对审查过的 V9/V13 文件，运行一次 `flyway repair`，再执行迁移。`flyway repair` 只用于这次已确认的 V9 checksum 变更，不能在未核对迁移文件和备份的情况下重复或自动执行。
+全新数据库由 PostgreSQL V1 基线建立媒体位置唯一约束。媒体读取使用记录上的 provider、bucket 和 storage_key。
 
 稳定媒体 ID 是切换边界。对每条 `media_asset`，在目标 provider 写入对象、验证目标对象的 key、类型、大小和 ETag 后，再在同一数据库事务更新该记录的 `provider`、`bucket` 与 `storage_key`。只要 ID 不变，Markdown、封面和附件关系不变。
 
 这版没有内置“一键批量搬迁”命令，生产迁移应按以下受控流程执行：
 
-1. 备份 MySQL 与 Local `media-data` 卷，先在非生产副本演练并记录媒体总数、失败数和校验结果。
+1. 备份 PostgreSQL 与 Local `media-data` 卷，先在非生产副本演练并记录媒体总数、失败数和校验结果。
 2. 暂停后台上传；保留旧 provider 配置和对象，不能先删旧数据。
 3. 以小批次读取源对象、写入目标对象、HEAD 验证，并仅对验证成功的媒体更新定位。使用可重复运行的脚本，逐条记录 media ID、源/目标 key、大小、ETag 与时间。
 4. 抽样验证旧 `/api/media/{storageKey}`、稳定图片地址和公开附件下载；确认所有记录均已迁移后才将默认 `BLOG_MEDIA_PROVIDER` 改为目标 provider，用于新上传。

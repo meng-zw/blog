@@ -19,7 +19,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -35,27 +35,27 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(classes = MediaOperationConcurrencyMySqlIntegrationTest.JpaConfig.class,
+@SpringBootTest(classes = MediaOperationConcurrencyPostgresIntegrationTest.JpaConfig.class,
         properties = {
                 "spring.jpa.hibernate.ddl-auto=validate",
                 "spring.jpa.open-in-view=false",
                 "spring.task.scheduling.enabled=false"
         })
 @Testcontainers(disabledWithoutDocker = true)
-class MediaOperationConcurrencyMySqlIntegrationTest {
+class MediaOperationConcurrencyPostgresIntegrationTest {
     private static final Instant NOW = Instant.parse("2026-08-24T12:00:00Z");
     private static final Instant EXPIRED_AT = NOW.minusSeconds(25 * 60 * 60);
     private static final String USERNAME = "media-race-admin";
     private static final int RACE_ITERATIONS = 12;
 
     @Container
-    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4");
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
 
     @DynamicPropertySource
     static void dataSource(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
-        registry.add("spring.datasource.username", MYSQL::getUsername);
-        registry.add("spring.datasource.password", MYSQL::getPassword);
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
     }
 
     @Autowired MediaAssetRepository mediaRepository;

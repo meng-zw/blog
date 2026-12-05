@@ -136,9 +136,9 @@ assert_rejected "$scripts_dir/backup.sh" '--destination is required'
 assert_rejected "$scripts_dir/backup.sh" '--project is required' --destination /tmp/backups
 assert_rejected "$scripts_dir/restore.sh" '--backup-dir is required'
 
-grep -Fq -- '--single-transaction' "$scripts_dir/backup.sh"
-grep -Fq -- '--routines' "$scripts_dir/backup.sh"
-grep -Fq -- '--triggers' "$scripts_dir/backup.sh"
+grep -Fq 'pg_dump --format=plain --no-owner --no-privileges' "$scripts_dir/backup.sh"
+grep -Fq -- '--set=ON_ERROR_STOP=1 --single-transaction' "$scripts_dir/restore.sh"
+grep -Fq 'database_engine=postgresql' "$scripts_dir/backup.sh"
 grep -Fq 'sha256sum' "$scripts_dir/backup.sh"
 grep -Fq 'refusing non-interactive restore' "$scripts_dir/restore.sh"
 grep -Fq 'checksum verification failed' "$scripts_dir/restore.sh"

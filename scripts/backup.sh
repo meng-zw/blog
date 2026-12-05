@@ -62,6 +62,7 @@ done
 [[ -n "$project" ]] || die '--project is required'
 [[ -n "$db_service" ]] || die '--db-service is required'
 [[ -n "$database" ]] || die '--database is required'
+[[ "$database" =~ ^[A-Za-z0-9_]{1,63}$ ]] || die 'invalid PostgreSQL database name'
 [[ -n "$media_service" ]] || die '--media-service is required'
 [[ -n "$media_path" ]] || die '--media-path is required'
 case "$media_path" in
@@ -97,17 +98,10 @@ printf 'Backing up Compose project %s, database %s in service %s\n' \
   "$project" "$database" "$db_service"
 
 "${compose[@]}" exec -T "$db_service" sh -eu -c '
-  : "${MYSQL_USER:?MYSQL_USER is not set in the database service}"
-  : "${MYSQL_PASSWORD:?MYSQL_PASSWORD is not set in the database service}"
-  exec mysqldump \
-    --single-transaction \
-    --routines \
-    --triggers \
-    --add-drop-table \
-    --default-character-set=utf8mb4 \
-    --user="$MYSQL_USER" \
-    --password="$MYSQL_PASSWORD" \
-    "$1"
+  [ "$1" = "${POSTGRES_DB:?}" ] || { echo "database differs from POSTGRES_DB" >&2; exit 2; }
+  export PGPASSWORD="${POSTGRES_PASSWORD:?}"
+  exec pg_dump --format=plain --no-owner --no-privileges --no-password \
+    --username="${POSTGRES_USER:?}" --dbname="$1"
 ' sh "$database" | gzip -9 >"$backup_dir/database.sql.gz"
 
 "${compose[@]}" exec -T "$media_service" sh -eu -c '
@@ -125,6 +119,7 @@ compose_project=$project
 compose_file=$compose_file
 database_service=$db_service
 database_name=$database
+database_engine=postgresql
 media_service=$media_service
 media_path=$media_path
 EOF

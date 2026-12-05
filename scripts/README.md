@@ -1,7 +1,7 @@
 # 生产数据备份与恢复
 
 这些脚本只操作显式指定的 Compose 项目和服务，不会从当前目录猜测生产目标。
-先创建仅备份目录可读的备份：
+示例使用 Compose 中的 PostgreSQL 16，数据库服务提供 `POSTGRES_DB`、`POSTGRES_USER` 和 `POSTGRES_PASSWORD`。脚本从容器内运行 pg_dump，归档数据库和本地媒体卷。云存储对象需要在对应服务单独备份。备份期间暂停编辑与上传，保证数据库快照与文件归档对应。
 
 ```bash
 scripts/backup.sh \
@@ -13,7 +13,7 @@ scripts/backup.sh \
   --media-path /app/data/media
 ```
 
-恢复必须在交互终端执行。脚本会严格解析备份 manifest（只接受固定七个键），验证
+恢复必须在交互终端执行。脚本核验备份 manifest 中的 PostgreSQL 引擎标记和目标字段，验证
 `SHA256SUMS`、数据库压缩流和不含路径穿越或符号链接的媒体包，并逐项核对命令行指定
 的 Compose 文件、项目、服务、数据库和媒体路径。只有输入
 `RESTORE xiaom-blog/blog` 才会继续：
@@ -28,6 +28,7 @@ scripts/restore.sh \
   --media-path /app/data/media
 ```
 
+恢复角色需要有创建数据库和替换目标库的权限。目标库名称须与所选服务的 POSTGRES_DB 相同。恢复前断开其他客户端连接。
 正常恢复先导入唯一临时数据库并执行可查询性检查；通过后才停止 API 写入、立即生成原
 数据库 recovery dump，然后替换目标。数据库导入、验证或媒体切换任一步骤失败，退出
 trap 会自动用 recovery dump 回滚数据库、还原旧媒体目录并重启 API。审计日志和原库

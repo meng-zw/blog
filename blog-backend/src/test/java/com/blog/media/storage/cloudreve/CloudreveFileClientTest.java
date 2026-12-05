@@ -401,7 +401,7 @@ class CloudreveFileClientTest {
                         "chunk_size", 2,
                         "expires", 2_000_000_000L,
                         "storage_policy", Map.of("id", "policy-example", "type", "s3", "relay", true),
-                        "uri", "cloudreve://my/blog/attachments/2026/08/example.bin",
+                        "uri", "cloudreve://my/blog/attachments/2026/08/example.txt",
                         "callback_secret", "unused")));
             } else if (path.startsWith("/api/v4/file/upload/local-session/")) {
                 int index = nextChunk.getAndIncrement();
@@ -411,14 +411,14 @@ class CloudreveFileClientTest {
                 respond(exchange, 200, success(null));
             } else {
                 respond(exchange, 200, fixture("file-info.json")
-                        .replace("example.png", "example.bin")
-                        .replace("image/png", "application/octet-stream")
+                        .replace("example.png", "example.txt")
+                        .replace("image/png", "text/plain")
                         .replace("inline-images", "attachments"));
             }
         });
 
-        client(api).upload("attachments/2026/08/example.bin",
-                new ObjectUploadRequest("attachments/2026/08/example.bin", "application/octet-stream", 5),
+        client(api).upload("attachments/2026/08/example.txt",
+                new ObjectUploadRequest("attachments/2026/08/example.txt", "text/plain", 5),
                 new ByteArrayInputStream(new byte[5]));
 
         assertThat(nextChunk).hasValue(3);

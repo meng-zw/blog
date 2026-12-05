@@ -7,7 +7,7 @@
 
 - 前端：Vue 3、TypeScript、Vite、Vue Router、Pinia、Element Plus、Vditor
 - 后端：Spring Boot 3.5、Java 21、Spring Data JPA、Spring Security、Flyway
-- 数据库：MySQL 8.0+
+- 数据库：PostgreSQL 16
 - 内容：Markdown 服务端渲染与 HTML 白名单清洗
 - 认证：单管理员服务端 Session、CSRF 防护与登录限流
 
@@ -18,6 +18,16 @@
 - 不提供访客账号、公开写作入口及社区互动能力
 - 媒体只通过后台上传；默认使用持久化 Local 目录，也可切换 Cloudflare R2 或 Cloudreve
 
+## Docker 快速部署
+
+复制 `.env.example` 为 `.env`，填写独立的 `POSTGRES_PASSWORD` 和 `BLOG_ADMIN_PASSWORD`，然后运行：
+
+```bash
+docker compose up -d --build --wait
+```
+
+打开 http://localhost:8080 ，后台入口为 `/admin/login`。默认使用本地媒体卷。完整 PostgreSQL 建表和种子脚本见 [V1 基线](blog-backend/src/main/resources/db/migration/V1__baseline.sql)，首次启动由 Flyway 自动执行。公网部署请将 `PUBLIC_BASE_URL` 改为 HTTPS 域名并开启安全 Cookie。
+
 ## 本地开发
 
 ### 环境要求
@@ -25,7 +35,7 @@
 - JDK 21+
 - Maven 3.9+
 - Node.js 20+
-- MySQL 8.0+
+- PostgreSQL 16
 
 ### 后端
 
@@ -68,9 +78,8 @@ npm run build
 npm run lint:legacy-routes
 ```
 
-依赖 Docker 的 MySQL 集成测试应在具备 Docker 的 CI 或发布环境使用上述强制门禁运行；也可设置
-`BLOG_REQUIRE_DOCKER_TESTS=true`。本地默认允许缺少 Docker 时跳过。本地迁移旧内容前，
-必须先阅读 [旧内容迁移与备份说明](docs/migration/legacy-content-migration.md)，完成只读计数与备份门槛。
+依赖 Docker 的 PostgreSQL 集成测试应在具备 Docker 的 CI 或发布环境使用上述强制门禁运行；也可设置
+`BLOG_REQUIRE_DOCKER_TESTS=true`。本地默认允许缺少 Docker 时跳过。本项目使用全新 PostgreSQL 数据库。
 
 ## 配置
 

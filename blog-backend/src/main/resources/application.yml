@@ -66,9 +66,8 @@ blog:
       policy-id: ${BLOG_MEDIA_CLOUDREVE_POLICY_ID:}
       root-path: ${BLOG_MEDIA_CLOUDREVE_ROOT_PATH:/blog}
       token-encryption-key: ${BLOG_MEDIA_TOKEN_ENCRYPTION_KEY:}
-      provider-origins:
-        - ${BLOG_MEDIA_CLOUDREVE_PROVIDERORIGINS_0:}
-        - ${BLOG_MEDIA_CLOUDREVE_PROVIDERORIGINS_1:}
+      # 空值绑定为空列表；启用时可用逗号分隔多个 origin。
+      provider-origins: ${BLOG_MEDIA_CLOUDREVE_PROVIDER_ORIGINS:}
       allow-trusted-internal-http: ${BLOG_MEDIA_CLOUDREVE_ALLOW_TRUSTED_INTERNAL_HTTP:true}
       connect-timeout: ${BLOG_MEDIA_CLOUDREVE_CONNECT_TIMEOUT:5s}
       request-timeout: ${BLOG_MEDIA_CLOUDREVE_REQUEST_TIMEOUT:30s}

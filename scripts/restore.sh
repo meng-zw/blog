@@ -45,7 +45,8 @@ done
 [[ "$project" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die 'invalid Compose project name'
 [[ "$db_service" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die 'invalid database service name'
 [[ "$media_service" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die 'invalid media service name'
-[[ "$database" =~ ^[A-Za-z0-9_]+$ ]] || die 'invalid database name'
+[[ "$database" =~ ^[A-Za-z0-9_]{1,63}$ ]] || die 'invalid database name'
+case "$database" in postgres|template0|template1) die 'refusing to replace a PostgreSQL maintenance database' ;; esac
 [[ "$media_path" == /* ]] || die 'media path must be absolute'
 case "$media_path" in /|/app|/app/|.|..|*/../*) die "unsafe media path: $media_path" ;; esac
 [[ -f "$compose_file" ]] || die "compose file not found: $compose_file"
@@ -116,22 +117,27 @@ media_temp="$media_parent/.${media_name}.restore-$run_id"
 media_old="$media_parent/.${media_name}.previous-$run_id"
 api_stopped=0 target_changed=0 media_swapped=0 success=0
 
-root_mysql() {
-  "${compose[@]}" exec -T "$db_service" sh -eu -c ': "${MYSQL_ROOT_PASSWORD:?}"; exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --batch --skip-column-names'
+pg_tool() {
+  "${compose[@]}" exec -T "$db_service" sh -eu -c '
+    [ "$1" = "${POSTGRES_DB:?}" ] || { echo "target differs from POSTGRES_DB" >&2; exit 2; }
+    shift
+    export PGUSER="${POSTGRES_USER:?}" PGPASSWORD="${POSTGRES_PASSWORD:?}"
+    exec "$@"
+  ' sh "$database" "$@"
 }
-drop_create_db() { printf 'DROP DATABASE IF EXISTS `%s`; CREATE DATABASE `%s` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;\n' "$1" "$1" | root_mysql; }
-create_temp_db() { printf 'CREATE DATABASE `%s` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;\n' "$1" | root_mysql; }
+drop_create_db() { pg_tool dropdb --if-exists -- "$1" && create_temp_db "$1"; }
+create_temp_db() { pg_tool createdb --template=template0 -- "$1"; }
 import_db() {
-  gzip -dc "$1" | "${compose[@]}" exec -T "$db_service" sh -eu -c ': "${MYSQL_ROOT_PASSWORD:?}"; exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$1"' sh "$2"
+  gzip -dc "$1" | pg_tool psql -X --set=ON_ERROR_STOP=1 --single-transaction --dbname="$2" --file=-
 }
 validate_db() {
   local count
-  count=$(printf 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema="%s";\n' "$1" | root_mysql)
+  count=$(pg_tool psql -XAt --dbname="$1" --command='SELECT count(*) FROM public.flyway_schema_history WHERE success')
   [[ "$count" =~ ^[0-9]+$ && "$count" -gt 0 ]] || return 1
-  printf 'SELECT 1 FROM `%s`.`admin_account` LIMIT 1;\n' "$1" | root_mysql >/dev/null
+  pg_tool psql -XAt --dbname="$1" --command='SELECT 1 FROM public.admin_account LIMIT 1' >/dev/null
 }
 dump_db() {
-  "${compose[@]}" exec -T "$db_service" sh -eu -c ': "${MYSQL_ROOT_PASSWORD:?}"; exec mysqldump --single-transaction --routines --triggers --add-drop-table --default-character-set=utf8mb4 -uroot -p"$MYSQL_ROOT_PASSWORD" "$1"' sh "$1" | gzip -9 >"$2"
+  pg_tool pg_dump --format=plain --no-owner --no-privileges --no-password --dbname="$1" | gzip -9 >"$2"
 }
 media_run() { "${compose[@]}" run --rm --no-deps -T --entrypoint sh "$media_service" "$@"; }
 rollback_db() {
@@ -147,22 +153,27 @@ on_exit() {
   if ((status != 0 || success == 0)); then
     # A failed health wait may leave the write service running; stop it again
     # before touching either recovery target.
-    "${compose[@]}" stop "$media_service" >/dev/null 2>&1 || true
+    if ((api_stopped || target_changed || media_swapped)); then
+      "${compose[@]}" stop "$media_service" >/dev/null 2>&1 || true
+      api_stopped=1
+    fi
     ((media_swapped == 0)) || rollback_media
     ((target_changed == 0)) || rollback_db
     printf 'finished_at_utc=%s\nstatus=failed\nrecovery_dir=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$recovery_dir" >>"$audit_file"
   fi
-  printf 'DROP DATABASE IF EXISTS `%s`;\n' "$temp_database" | root_mysql >/dev/null 2>&1 || true
+  if ((temp_database_created)); then pg_tool dropdb --if-exists -- "$temp_database" >/dev/null 2>&1 || true; fi
   media_run -eu -c '[ ! -e "$1" ] || { find "$1" -mindepth 1 -delete; rmdir "$1"; }' sh "$media_temp" >/dev/null 2>&1 || true
   if ((api_stopped == 1)); then "${compose[@]}" up -d --no-deps "$media_service" >/dev/null 2>&1 || true; fi
   exit "$status"
 }
+temp_database_created=0
 trap on_exit EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
 # Validate in a unique temporary database before touching live data.
 create_temp_db "$temp_database"
+temp_database_created=1
 import_db "$backup_dir/database.sql.gz" "$temp_database"
 validate_db "$temp_database" || die 'temporary database validation failed'
 

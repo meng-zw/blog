@@ -32,7 +32,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -43,13 +43,13 @@ import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(classes = PublicDiscoveryMySqlIntegrationTest.PublicDiscoveryTestApplication.class,
+@SpringBootTest(classes = PublicDiscoveryPostgresIntegrationTest.PublicDiscoveryTestApplication.class,
         properties = {"spring.jpa.open-in-view=false", "spring.jpa.hibernate.ddl-auto=none",
                 "spring.task.scheduling.enabled=false"})
 @ActiveProfiles("test")
 @Testcontainers(disabledWithoutDocker = true)
 @Transactional
-class PublicDiscoveryMySqlIntegrationTest {
+class PublicDiscoveryPostgresIntegrationTest {
     private static final Instant NOW = Instant.parse("2026-08-22T12:00:00Z");
 
     @SpringBootConfiguration
@@ -66,13 +66,13 @@ class PublicDiscoveryMySqlIntegrationTest {
     }
 
     @Container
-    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4");
+    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
 
     @DynamicPropertySource
     static void configureDataSource(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
-        registry.add("spring.datasource.username", MYSQL::getUsername);
-        registry.add("spring.datasource.password", MYSQL::getPassword);
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
     }
 
     @Autowired JdbcTemplate jdbc;

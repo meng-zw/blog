@@ -75,7 +75,7 @@ class SearchIntegrationTest {
         assertThat(sql.getValue()).contains("UNION ALL", "LIMIT :limit OFFSET :offset",
                 "a.status = 'PUBLISHED'", "a.published_at <= :now", "t.status = 'PUBLISHED'",
                 "tl.status = 'PUBLISHED'", "tl.published_at <= :now");
-        assertThat(sql.getValue()).contains("ORDER BY relevance ASC, sort_time DESC, result_type ASC, entity_id DESC");
+        assertThat(sql.getValue()).contains("ORDER BY relevance ASC, sort_time DESC NULLS LAST, result_type ASC, entity_id DESC");
         MapSqlParameterSource values = (MapSqlParameterSource) parameters.getValue();
         assertThat(values.getValue("pattern")).isEqualTo("%50!%!_!!%");
         assertThat(values.getValue("prefix")).isEqualTo("50!%!_!!%");

@@ -137,14 +137,16 @@ public class SitemapService {
         try {
             URI uri = URI.create(configured == null ? "" : configured.trim());
             boolean rootPath = uri.getPath() == null || uri.getPath().isEmpty() || uri.getPath().equals("/");
-            if (!uri.isAbsolute() || !"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
+            boolean localHttp = "http".equalsIgnoreCase(uri.getScheme())
+                    && ("localhost".equalsIgnoreCase(uri.getHost()) || "127.0.0.1".equals(uri.getHost()));
+            if (!uri.isAbsolute() || (!localHttp && !"https".equalsIgnoreCase(uri.getScheme())) || uri.getHost() == null
                     || uri.getUserInfo() != null) {
                 throw new IllegalArgumentException("Canonical public base URL must be an absolute HTTPS URL");
             }
             if (!rootPath || uri.getQuery() != null || uri.getFragment() != null) {
                 throw new IllegalArgumentException("Canonical public base URL must be an HTTPS origin without a path, query, or fragment");
             }
-            return new URI("https", null, uri.getHost(), uri.getPort(), null, null, null).toASCIIString();
+            return new URI(localHttp ? "http" : "https", null, uri.getHost(), uri.getPort(), null, null, null).toASCIIString();
         } catch (IllegalArgumentException exception) {
             throw exception;
         } catch (Exception exception) {

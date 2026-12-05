@@ -1,5 +1,6 @@
 # 本地依赖与构建产物（容器内会重新安装构建，且 Windows 平台的 node_modules 二进制与 Linux 不兼容）
 node_modules/
+.env*
 dist/
 dist-ssr/
 *.local

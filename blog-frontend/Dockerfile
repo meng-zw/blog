@@ -15,7 +15,7 @@ COPY --from=build --chown=101:101 /workspace/dist /usr/share/nginx/html
 COPY --chown=101:101 nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --chown=101:101 nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --chmod=755 nginx/validate-media-csp.sh /docker-entrypoint.d/19-validate-media-csp.sh
-RUN envsubst '${BACKEND_HOST} ${BACKEND_PORT} ${MEDIA_UPLOAD_ORIGIN} ${MEDIA_PUBLIC_ORIGINS}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf \
+RUN BACKEND_HOST=127.0.0.1 envsubst '${BACKEND_HOST} ${BACKEND_PORT} ${MEDIA_UPLOAD_ORIGIN} ${MEDIA_PUBLIC_ORIGINS}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf \
  && nginx -t \
  && rm /etc/nginx/conf.d/default.conf
 USER 101:101

@@ -2,7 +2,7 @@ package com.blog.taxonomy;
 
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
@@ -11,20 +11,20 @@ import java.sql.DriverManager;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Testcontainers(disabledWithoutDocker = true)
-class TaxonomyTopicMySqlIntegrationTest {
+class TaxonomyTopicPostgresIntegrationTest {
     @Container
-    static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4");
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16");
 
     @Test
     void migrationsEnforceFoldedKeysRestrictTagReferencesAndExposeTopicAssociationOrder() throws Exception {
-        Flyway.configure().dataSource(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword()).load().migrate();
-        try (var connection = DriverManager.getConnection(MYSQL.getJdbcUrl(), MYSQL.getUsername(), MYSQL.getPassword());
+        Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()).load().migrate();
+        try (var connection = DriverManager.getConnection(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
              var statement = connection.createStatement()) {
             statement.executeUpdate("insert into category(name, normalized_name, slug, sort_order, scope) values ('Straße', 'strasse', 'strasse', 0, 'ARTICLE')");
             assertThatThrownBy(() -> statement.executeUpdate("insert into category(name, normalized_name, slug, sort_order, scope) values ('STRASSE', 'strasse', 'strasse-2', 0, 'ARTICLE')"))
                     .isInstanceOf(java.sql.SQLException.class);
             statement.executeUpdate("insert into tag(name, normalized_name, slug) values ('Tag', 'tag', 'tag')");
-            statement.executeUpdate("insert into admin_account(username,password_hash,display_name,enabled) values ('admin','x','Admin',1)");
+            statement.executeUpdate("insert into admin_account(username,password_hash,display_name,enabled) values ('admin','x','Admin',true)");
             statement.executeUpdate("insert into article(title,slug,summary,markdown_content,rendered_html,content_type,status) "
                     + "values ('A','a','Summary','x','<p>x</p>','ARTICLE','DRAFT')");
             statement.executeUpdate("insert into article_tag(article_id,tag_id) values (1,1)");

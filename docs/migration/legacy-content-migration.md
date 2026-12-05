@@ -1,5 +1,7 @@
 # 旧内容迁移与备份说明
 
+历史记录，仅适用于旧 MySQL 部署。当前全新 PostgreSQL 部署请参阅 [部署指南](../deployment.md)。
+
 ## 本次只读清点（2026-08-23）
 
 当前开发配置指向 `jdbc:mysql://localhost:3306/blog`，但工作环境没有安装 MySQL

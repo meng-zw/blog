@@ -1,31 +1,31 @@
 name: xiaom-blog
 services:
   db:
-    image: mysql:8.4
-    profiles: ["local-db"]
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${LOCAL_MYSQL_DATABASE:-blog}
-      MYSQL_USER: ${LOCAL_MYSQL_USER:-blog_app}
-      MYSQL_PASSWORD: ${LOCAL_MYSQL_PASSWORD:-local_only_change_me}
-      MYSQL_ROOT_PASSWORD: ${LOCAL_MYSQL_ROOT_PASSWORD:-local_root_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-blog}
+      POSTGRES_USER: ${POSTGRES_USER:-blog_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       TZ: Asia/Shanghai
-    volumes: ["mysql-data:/var/lib/mysql"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 10s
       timeout: 5s
       retries: 12
       start_period: 30s
     networks: [internal]
   api:
+    depends_on:
+      db: { condition: service_healthy }
     build: { context: ./blog-backend }
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:?set SPRING_DATASOURCE_URL}
-      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?set SPRING_DATASOURCE_USERNAME}
-      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?set SPRING_DATASOURCE_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-blog}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-blog_app}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       BLOG_ADMIN_USERNAME: ${BLOG_ADMIN_USERNAME:?set BLOG_ADMIN_USERNAME}
       BLOG_ADMIN_PASSWORD: ${BLOG_ADMIN_PASSWORD:?set BLOG_ADMIN_PASSWORD}
       BLOG_ADMIN_DISPLAY_NAME: ${BLOG_ADMIN_DISPLAY_NAME:?set BLOG_ADMIN_DISPLAY_NAME}
@@ -89,7 +89,7 @@ services:
       api: { condition: service_healthy }
     networks: [internal]
 volumes:
-  mysql-data:
+  postgres-data:
   media-data:
 networks:
   internal: { driver: bridge }

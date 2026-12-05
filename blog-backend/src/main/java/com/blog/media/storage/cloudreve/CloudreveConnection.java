@@ -38,7 +38,7 @@ public class CloudreveConnection extends AuditedEntity {
 
     @JsonIgnore
     @JdbcTypeCode(Types.LONGVARBINARY)
-    @Column(name = "access_token_ciphertext", columnDefinition = "MEDIUMBLOB")
+    @Column(name = "access_token_ciphertext", columnDefinition = "bytea")
     private byte[] accessTokenCiphertext;
 
     @JsonIgnore
@@ -51,7 +51,7 @@ public class CloudreveConnection extends AuditedEntity {
 
     @JsonIgnore
     @JdbcTypeCode(Types.LONGVARBINARY)
-    @Column(name = "refresh_token_ciphertext", columnDefinition = "MEDIUMBLOB")
+    @Column(name = "refresh_token_ciphertext", columnDefinition = "bytea")
     private byte[] refreshTokenCiphertext;
 
     @JsonIgnore

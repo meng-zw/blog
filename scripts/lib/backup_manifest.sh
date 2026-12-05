@@ -10,7 +10,7 @@ parse_backup_manifest() {
   local seen='|'
   local expected_keys=(
     created_at_utc compose_project compose_file database_service
-    database_name media_service media_path
+    database_name database_engine media_service media_path
   )
 
   [[ -f "$manifest_file" ]] || manifest_die "file not found: $manifest_file" || return
@@ -32,7 +32,7 @@ parse_backup_manifest() {
     value=${line#*=}
     [[ -n "$value" ]] || manifest_die "empty manifest value: $key" || return
     case "$key" in
-      created_at_utc|compose_project|compose_file|database_service|database_name|media_service|media_path) ;;
+      created_at_utc|compose_project|compose_file|database_service|database_name|database_engine|media_service|media_path) ;;
       *) manifest_die "unknown manifest key: $key" || return ;;
     esac
     [[ "$seen" != *"|$key|"* ]] || manifest_die "duplicate manifest key: $key" || return
@@ -43,6 +43,7 @@ parse_backup_manifest() {
       compose_file) MANIFEST_COMPOSE_FILE=$value ;;
       database_service) MANIFEST_DATABASE_SERVICE=$value ;;
       database_name) MANIFEST_DATABASE_NAME=$value ;;
+      database_engine) [[ "$value" == postgresql ]] || manifest_die 'unsupported database engine' || return ;;
       media_service) MANIFEST_MEDIA_SERVICE=$value ;;
       media_path) MANIFEST_MEDIA_PATH=$value ;;
     esac

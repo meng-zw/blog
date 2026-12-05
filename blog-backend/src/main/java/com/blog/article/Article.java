@@ -41,10 +41,10 @@ public class Article extends AuditedEntity {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String summary;
 
-    @Column(name = "markdown_content", nullable = false, columnDefinition = "LONGTEXT")
+    @Column(name = "markdown_content", nullable = false, columnDefinition = "TEXT")
     private String markdownContent;
 
-    @Column(name = "rendered_html", columnDefinition = "LONGTEXT")
+    @Column(name = "rendered_html", columnDefinition = "TEXT")
     private String renderedHtml;
 
     @Enumerated(EnumType.STRING)

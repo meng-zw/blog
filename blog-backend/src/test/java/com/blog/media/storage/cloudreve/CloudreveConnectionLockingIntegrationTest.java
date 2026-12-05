@@ -1,6 +1,6 @@
 package com.blog.media.storage.cloudreve;
 
-import com.blog.support.MySqlIntegrationTest;
+import com.blog.support.PostgresIntegrationTest;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class CloudreveConnectionLockingIntegrationTest extends MySqlIntegrationTest {
+class CloudreveConnectionLockingIntegrationTest extends PostgresIntegrationTest {
     @Autowired DataSource dataSource;
     @Autowired CloudreveConnectionRepository connections;
     @Autowired PlatformTransactionManager transactionManager;

@@ -39,10 +39,10 @@ public class Tool extends AuditedEntity {
     @Column(columnDefinition = "TEXT")
     private String summary;
 
-    @Column(name = "description_markdown", columnDefinition = "LONGTEXT")
+    @Column(name = "description_markdown", columnDefinition = "TEXT")
     private String descriptionMarkdown;
 
-    @Column(name = "rendered_html", columnDefinition = "LONGTEXT")
+    @Column(name = "rendered_html", columnDefinition = "TEXT")
     private String renderedHtml;
 
     @Column(name = "official_url", length = 1000)

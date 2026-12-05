@@ -16,6 +16,7 @@ compose_project=xiaom-blog
 compose_file=docker-compose.yml
 database_service=db
 database_name=blog
+database_engine=postgresql
 media_service=api
 media_path=/app/data/media
 EOF
@@ -54,6 +55,11 @@ write_valid_manifest
 sed '/^media_path=/d' "$fixture_dir/manifest.txt" >"$fixture_dir/incomplete"
 mv "$fixture_dir/incomplete" "$fixture_dir/manifest.txt"
 assert_parse_fails 'missing manifest key: media_path'
+
+write_valid_manifest
+sed 's/^database_engine=.*/database_engine=mysql/' "$fixture_dir/manifest.txt" >"$fixture_dir/legacy"
+mv "$fixture_dir/legacy" "$fixture_dir/manifest.txt"
+assert_parse_fails 'unsupported database engine'
 
 write_valid_manifest
 printf '\001' >>"$fixture_dir/manifest.txt"
