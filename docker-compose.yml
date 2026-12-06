@@ -3,6 +3,8 @@ services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
+    ports:
+      - "${POSTGRES_BIND_ADDRESS:-0.0.0.0}:${POSTGRES_PORT:-54321}:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-blog}
       POSTGRES_USER: ${POSTGRES_USER:-blog_app}
