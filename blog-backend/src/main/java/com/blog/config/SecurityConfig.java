@@ -95,7 +95,8 @@ public class SecurityConfig {
         CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
         repository.setCookieName("XSRF-TOKEN");
         boolean production = Arrays.asList(environment.getActiveProfiles()).contains("prod");
-        repository.setCookieCustomizer(cookie -> cookie.path("/").sameSite("Lax").secure(production).httpOnly(false));
+        boolean secure = environment.getProperty("server.servlet.session.cookie.secure", Boolean.class, production);
+        repository.setCookieCustomizer(cookie -> cookie.path("/").sameSite("Lax").secure(secure).httpOnly(false));
         return repository;
     }
 

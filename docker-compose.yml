@@ -18,7 +18,7 @@ services:
       start_period: 30s
     networks: [internal]
   api:
-    image: ${BLOG_IMAGE_REPOSITORY:-xiaom-blog}:api-${BLOG_IMAGE_TAG:-latest}
+    image: ${BLOG_IMAGE_REPOSITORY:-crpi-p853hywlwywfu2no.cn-hangzhou.personal.cr.aliyuncs.com/mengzw/my-storehouse}:api-${BLOG_IMAGE_TAG:-v1}
     depends_on:
       db: { condition: service_healthy }
     build: { context: ./blog-backend }
@@ -61,8 +61,7 @@ services:
       BLOG_MEDIA_CLOUDREVE_CLIENT_SECRET: ${BLOG_MEDIA_CLOUDREVE_CLIENT_SECRET}
       BLOG_MEDIA_CLOUDREVE_POLICY_ID: ${BLOG_MEDIA_CLOUDREVE_POLICY_ID}
       BLOG_MEDIA_CLOUDREVE_ROOT_PATH: ${BLOG_MEDIA_CLOUDREVE_ROOT_PATH:-/blog}
-      BLOG_MEDIA_CLOUDREVE_PROVIDERORIGINS_0: ${BLOG_MEDIA_CLOUDREVE_PROVIDERORIGINS_0:-}
-      BLOG_MEDIA_CLOUDREVE_PROVIDERORIGINS_1: ${BLOG_MEDIA_CLOUDREVE_PROVIDERORIGINS_1:-}
+      BLOG_MEDIA_CLOUDREVE_PROVIDER_ORIGINS: ${BLOG_MEDIA_CLOUDREVE_PROVIDER_ORIGINS:-}
       BLOG_MEDIA_TOKEN_ENCRYPTION_KEY: ${BLOG_MEDIA_TOKEN_ENCRYPTION_KEY}
       # Development-only: permits HTTP only for a trusted private test network.
       BLOG_MEDIA_CLOUDREVE_ALLOW_TRUSTED_INTERNAL_HTTP: ${BLOG_MEDIA_CLOUDREVE_ALLOW_TRUSTED_INTERNAL_HTTP:-false}
@@ -81,7 +80,7 @@ services:
     networks: [internal]
   web:
     build: { context: ./blog-frontend }
-    image: ${BLOG_IMAGE_REPOSITORY:-crpi-p853hywlwywfu2no.cn-hangzhou.personal.cr.aliyuncs.com/mengzw/my-storehouse}:web-${BLOG_IMAGE_TAG:-latest}
+    image: ${BLOG_IMAGE_REPOSITORY:-crpi-p853hywlwywfu2no.cn-hangzhou.personal.cr.aliyuncs.com/mengzw/my-storehouse}:web-${BLOG_IMAGE_TAG:-v1}
     restart: unless-stopped
     environment:
       BACKEND_HOST: api
