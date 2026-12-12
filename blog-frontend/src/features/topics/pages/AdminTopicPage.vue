@@ -1,15 +1,17 @@
 <template>
-  <section class="admin-page">
+  <section class="admin-page topic-page">
     <header class="admin-page__heading"><p class="admin-page__eyebrow">内容组织</p><h1>专题管理</h1></header>
-    <form class="admin-card filters" aria-label="专题筛选" @submit.prevent="applyFilters"><label>状态<select v-model="statusFilter"><option value="">全部</option><option value="DRAFT">草稿</option><option value="PUBLISHED">发布</option></select></label><label>关键词<input v-model="keywordFilter"></label><button>筛选</button></form>
+    <form class="admin-card filters" aria-label="专题筛选" @submit.prevent="applyFilters"><label>状态<ElSelect placement="bottom-start" :offset="8" v-model="statusFilter"><ElOption value="" label="全部" /><ElOption value="DRAFT" label="草稿" /><ElOption value="PUBLISHED" label="发布" /></ElSelect></label><label>关键词<input v-model="keywordFilter"></label><button>筛选</button></form>
     <form class="admin-card admin-form" @submit.prevent="save">
       <h2>{{ editingId ? '编辑专题' : '新建专题' }}</h2>
       <label>名称<input v-model="form.name" required maxlength="160"></label>
       <label>描述<textarea v-model="form.description" /></label>
       <label>封面<input type="file" :accept="ACCEPTED_IMAGE_TYPES" @change="uploadCover"></label>
       <img v-if="coverUrl" class="cover" :src="coverUrl" alt="专题封面预览">
-      <label>状态<select v-model="form.status"><option value="DRAFT">草稿</option><option value="PUBLISHED">发布</option></select></label>
-      <label>排序<input v-model.number="form.sortOrder" type="number" min="0"></label>
+      <div class="topic-options">
+        <label>状态<ElSelect placement="bottom-start" :offset="8" v-model="form.status"><ElOption value="DRAFT" label="草稿" /><ElOption value="PUBLISHED" label="发布" /></ElSelect></label>
+        <label>排序<input v-model.number="form.sortOrder" type="number" min="0"></label>
+      </div>
       <fieldset><legend>专题文章（拖动或使用按钮调整）</legend>
         <div class="article-search" role="search" aria-label="搜索文章"><label>文章关键词<input v-model="articleKeyword" @keyup.enter.prevent="searchArticles"></label><button type="button" @click="searchArticles">搜索</button></div>
         <label v-for="a in articleResults" :key="a.id"><input type="checkbox" :checked="form.articleIds.includes(a.id)" @change="toggle(a)">{{ a.title }}</label>
@@ -29,6 +31,8 @@
   </section>
 </template>
 <script setup lang="ts">
+import { ElSelect, ElOption } from 'element-plus'
+
 import { nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { AdminArticleSummaryResponse, TopicWriteRequest } from '../../../shared/api/contracts'
@@ -57,4 +61,58 @@ async function remove(){if(!deleteId.value)return;try{await removeTopic(deleteId
 
 watch(()=>route.query,()=>{page.value=Math.max(0,Number(route.query.page)||0);statusFilter.value=String(route.query.status??'');keywordFilter.value=String(route.query.keyword??'');void load()},{deep:true});onMounted(()=>{void load();void loadArticlePage()})
 </script>
-<style scoped>.row{display:flex;align-items:center;gap:14px;border-bottom:1px solid #e3dbd3}.row div{flex:1}.danger{color:#8a2f26}fieldset label{display:block;margin:6px 0}.cover{width:min(100%,420px);max-height:240px;object-fit:cover}</style>
+<style scoped>
+.topic-page { --topic-border: #e4ddd6; --topic-accent: #70533e; }
+.topic-page .admin-card { padding: 28px; border-radius: 14px; }
+.admin-form { display: grid; gap: 24px; }
+.admin-form h2 { margin: 0; font-size: 20px; }
+.topic-page label { display: grid; gap: 8px; font-size: 14px; font-weight: 500; color: #51463d; }
+.topic-page input:not([type="checkbox"]), .topic-page select, .topic-page textarea {
+  box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 12px;
+  border: 1px solid var(--topic-border); border-radius: 8px;
+  background: #fff; color: #302b26; font: inherit; line-height: 1.5;
+}
+.topic-page select { min-height: 42px; }
+.topic-page textarea { min-height: 112px; resize: vertical; }
+.topic-page input:focus-visible, .topic-page select:focus-visible, .topic-page textarea:focus-visible {
+  outline: 2px solid #b79b80; outline-offset: 2px;
+}
+.topic-page input[type="file"] { background: #faf8f5; border-style: dashed; }
+.topic-page input[type="file"]::file-selector-button {
+  margin-right: 12px; padding: 7px 12px; border: 0; border-radius: 6px;
+  background: #eee7df; color: #514032; cursor: pointer;
+}
+.topic-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 560px; }
+.topic-page button {
+  padding: 9px 16px; border: 1px solid var(--topic-border); border-radius: 8px;
+  background: #fff; color: #514032; font: inherit; font-size: 14px; cursor: pointer;
+}
+.topic-page button:hover:not(:disabled) { background: #f4efe9; border-color: #bca58f; }
+.topic-page button:disabled { opacity: .45; cursor: not-allowed; }
+.topic-page .admin-button { justify-self: start; background: var(--topic-accent); color: white; padding: 11px 22px; }
+.topic-page .admin-button:hover { background: #59412f; }
+.filters { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; }
+.filters label:last-of-type { flex: 1; min-width: 180px; }
+.topic-page fieldset { min-width: 0; margin: 0; padding: 20px; border: 1px solid var(--topic-border); border-radius: 10px; }
+.topic-page legend { padding: 0 8px; font-size: 14px; font-weight: 600; color: #665341; }
+.article-search { display: flex; align-items: end; gap: 12px; margin-bottom: 20px; }
+.article-search label { flex: 1; min-width: 0; }
+.article-search button { flex-shrink: 0; min-height: 42px; }
+fieldset > label { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f0ebe5; }
+input[type="checkbox"] { accent-color: var(--topic-accent); width: 16px; height: 16px; }
+.topic-page nav { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 20px; font-size: 13px; color: #807165; }
+.topic-page ol { padding: 0; list-style: none; }
+.topic-page li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; margin-top: 8px; background: #faf8f5; border-radius: 8px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--topic-border); }
+.row div { flex: 1; min-width: 0; }
+.row h3 { margin: 0 0 6px; font-size: 16px; }
+.row p { margin: 0; font-size: 13px; color: #8b7d70; }
+.topic-page .danger { color: #a34234; }
+.cover { width: min(100%, 360px); max-height: 200px; object-fit: cover; border-radius: 10px; }
+@media (max-width: 640px) {
+  .topic-page .admin-card { padding: 18px; }
+  .topic-options { grid-template-columns: 1fr; }
+  .topic-page fieldset { padding: 12px; }
+  .article-search { flex-wrap: wrap; }
+}
+</style>

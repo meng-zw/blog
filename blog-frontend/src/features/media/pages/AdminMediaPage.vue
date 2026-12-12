@@ -2,8 +2,8 @@
   <section class="admin-page" aria-labelledby="media-title">
     <header class="admin-page__heading"><p class="admin-page__eyebrow">素材</p><h1 id="media-title">媒体库</h1><p>图片、封面与公开附件均通过统一媒体模块管理。</p></header>
     <div class="admin-card media-toolbar">
-      <label>状态<select v-model="status" @change="resetAndLoad"><option value="">全部</option><option v-for="value in statuses" :key="value">{{ value }}</option></select></label>
-      <label>用途<select v-model="purpose" @change="resetAndLoad"><option value="">全部</option><option v-for="value in purposes" :key="value">{{ value }}</option></select></label>
+      <label>状态<ElSelect placement="bottom-start" :offset="8" v-model="status" @change="resetAndLoad"><ElOption value="" label="全部" /><ElOption v-for="value in statuses" :key="value" :value="value" :label="value" /></ElSelect></label>
+      <label>用途<ElSelect placement="bottom-start" :offset="8" v-model="purpose" @change="resetAndLoad"><ElOption value="" label="全部" /><ElOption v-for="value in purposes" :key="value" :value="value" :label="value" /></ElSelect></label>
       <label class="media-dropzone"><strong aria-live="polite">{{ uploading ? `正在上传 ${progress}%` : '上传图片' }}</strong><input type="file" :accept="ACCEPTED_IMAGE_TYPES" :disabled="uploading" @change="chooseFile"></label>
     </div>
     <p v-if="errorMessage" class="admin-alert admin-alert--error" role="alert">{{ errorMessage }}</p>
@@ -23,6 +23,8 @@
   </section>
 </template>
 <script setup lang="ts">
+import { ElSelect, ElOption } from 'element-plus'
+
 import { onMounted, ref } from 'vue'
 import type { AdminMediaAssetResponse, MediaPurpose, MediaStatus } from '../../../shared/api/contracts'
 import { ACCEPTED_IMAGE_TYPES, deleteMedia, imageFileHint, listMedia } from '../api'

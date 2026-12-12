@@ -1,13 +1,91 @@
 .admin-page { width: min(100%, 1120px); margin: 0 auto; }
-.admin-page__heading { margin-bottom: 28px; }
-.admin-page__heading h1 { margin-bottom: 8px; font: 700 clamp(28px, 4vw, 40px)/1.2 var(--serif); }
+.admin-page, .admin-page * { box-sizing: border-box; }
+.admin-page { min-width: 0; }
+.admin-page .columns { align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-page .admin-form { align-content: start; }
+.admin-page .admin-form > button { justify-self: start; align-self: start; height: auto; }
+.admin-page .admin-form > h2 { margin: 0; font-size: 20px; }
+.admin-page .admin-form > ul { list-style: none; margin: 0; padding: 0; }
+.admin-page .admin-form > ul > li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 0; border-bottom: 1px solid #eee7df; overflow-wrap: anywhere; }
+.admin-page .admin-form > ul > li button:first-of-type { margin-left: auto; }
+.admin-page .admin-form > ul > li button { flex: 0 0 auto; }
+.admin-page .admin-form > input { max-width: 100%; }
+.admin-page .el-select { width: 100%; min-width: 160px; }
+.admin-page .el-select__input { min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.admin-page .media-toolbar > label:not(.media-dropzone) { width: 200px; }
+.admin-page .media-toolbar > .media-dropzone { min-width: 0; max-width: 100%; }
+.admin-page .media-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.admin-page .media-item { min-width: 0; align-content: start; }
+.admin-page .media-item strong { overflow-wrap: anywhere; font-size: 14px; }
+.admin-page .admin-page__heading > p:not(.admin-page__eyebrow) { flex: 0 0 100%; }
+.admin-page__heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 24px; }
+.admin-page__heading h1 { flex: 1; margin: 0; font: 600 28px/1.35 var(--sans); }
+.admin-page__heading > .admin-page__eyebrow { flex: 0 0 100%; margin: 0; }
+.admin-page__heading > p:not(.admin-page__eyebrow) { flex: 0 0 100%; margin: 0; font-size: 14px; }
 .admin-page__heading > p:last-child { max-width: 760px; color: #6f665e; }
 .admin-page__eyebrow { margin: 0 0 5px; color: #78583f; font: 700 12px/1.4 var(--sans); letter-spacing: 0.13em; text-transform: uppercase; }
 .admin-card { margin-bottom: 20px; padding: clamp(18px, 3vw, 28px); border: 1px solid #ddd5cc; border-radius: 10px; background: #fff; }
-.admin-form { display: grid; gap: 10px; }
-.admin-form label { margin-top: 8px; font-weight: 700; }
+.admin-form { display: grid; gap: 24px; }
+.admin-form label { display: grid; gap: 8px; margin-top: 0; font-size: 14px; font-weight: 500; }
 .admin-form input, .admin-form textarea, .settings-avatar input { width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid #b9afa5; border-radius: 6px; background: #fff; color: #2b2723; }
 .admin-form textarea { resize: vertical; }
+.admin-page .admin-form label:has(> input[type="checkbox"]),
+.admin-page .admin-form label:has(> input[type="radio"]) {
+  display: inline-flex; align-items: center; justify-content: flex-start;
+  gap: 8px; width: fit-content; margin: 0; padding: 8px 10px;
+  min-height: 36px; border-radius: 6px;
+}
+.admin-page .admin-form label > input[type="checkbox"],
+.admin-page .admin-form label > input[type="radio"] {
+  flex: 0 0 16px; width: 16px; height: 16px; min-height: 0;
+  padding: 0; margin: 0; justify-self: start;
+}
+.admin-page .admin-tag-options { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.admin-page .admin-tag-options legend { padding: 0 6px; font-size: 14px; color: #665341; }
+.admin-page .admin-tag-options label { background: #f6f2ed; }
+.admin-page .admin-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-top: 20px; border-top: 1px solid #eee7df; }
+.admin-page > label, .admin-filters {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 24px;
+}
+.admin-filters .el-select { width: 200px; max-width: 100%; }
+.admin-page select {
+  min-height: 42px; padding: 8px 32px 8px 12px; border: 1px solid #ddd5cc;
+  border-radius: 8px; background-color: #fff; color: #49382c; font: inherit;
+}
+.admin-page .filters { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; }
+.admin-page .filters label { display: grid; gap: 8px; min-width: 0; flex: 0 0 200px; font-size: 14px; }
+.admin-page .filters label:has(input) { flex: 1 1 240px; }
+.admin-page .filters label > .el-select { width: 100%; min-width: 0; }
+.admin-page .el-select__wrapper { min-height: 42px; border-radius: 8px; }
+.admin-page .filters input { box-sizing: border-box; min-height: 42px; }
+.admin-page .filters > button { min-height: 42px; }
+.admin-page .media-toolbar { display: grid; grid-template-columns: 200px 220px minmax(0, 1fr); gap: 20px; align-items: end; }
+.admin-page .media-toolbar > label { min-width: 0; font-size: 14px; gap: 8px; }
+.admin-page .media-toolbar .el-select { width: 100%; min-width: 0; }
+.admin-page .media-dropzone { padding: 16px; background: #faf8f5; border-radius: 10px; }
+.admin-page .media-dropzone input { max-width: 100%; font-size: 13px; }
+.admin-page .media-dropzone input::file-selector-button { padding: 8px 12px; margin-right: 10px; border: 0; border-radius: 6px; background: #eee6dc; color: #594737; cursor: pointer; }
+.admin-page .admin-card > nav { display: flex; gap: 12px; align-items: center; justify-content: flex-end; margin-top: 24px; }
+.admin-page button:not(.el-button):not(.admin-button) {
+  min-height: 36px; padding: 7px 12px; border: 1px solid #ddd5cc; border-radius: 7px;
+  background: #fff; color: #594737; font: inherit; cursor: pointer;
+}
+.admin-page button:disabled { opacity: .45; cursor: not-allowed; }
+.admin-page input[type="checkbox"], .admin-page input[type="radio"] { width: auto; min-height: 0; accent-color: #70533e; }
+.admin-page__heading .admin-button { display: inline-flex; margin-top: 0; }
+.admin-form fieldset { min-width: 0; padding: 20px; border: 1px solid #ddd5cc; border-radius: 10px; }
+@media (max-width: 640px) {
+  .admin-page .columns { grid-template-columns: 1fr; }
+  .admin-page .media-toolbar > label:not(.media-dropzone) { width: 100%; }
+  .admin-page .filters { align-items: stretch; flex-direction: column; }
+  .admin-page .filters label, .admin-page .filters label:has(input) { flex: 0 0 auto; width: 100%; }
+  .admin-page .media-toolbar { grid-template-columns: 1fr; }
+  .admin-page .admin-card > nav { flex-wrap: wrap; }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  .admin-page .media-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-page .media-dropzone { grid-column: 1 / -1; }
+}
 .admin-form__hint { margin: -4px 0 4px; color: #746a61; font-size: 13px; }
 .admin-button { width: fit-content; min-height: 42px; padding: 9px 16px; border: 1px solid #49382c; border-radius: 6px; background: #49382c; color: #fff; font-weight: 700; cursor: pointer; }
 .admin-button--secondary { margin-left: 12px; background: #fff; color: #49382c; }
@@ -15,3 +93,29 @@
 .admin-alert { margin: 14px 0; padding: 12px 14px; border-radius: 7px; }
 .admin-alert--error { border: 1px solid #d9aaa5; background: #fff1ee; color: #782921; }
 .admin-alert--success { border: 1px solid #a9cbb4; background: #eef8f1; color: #275d38; }
+
+/* 保留原生 dialog 的焦点约束和 Escape 关闭行为，统一后台确认样式。 */
+.admin-layout dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid #e5ddd4;
+  border-radius: 16px;
+  background: #fffdfa;
+  color: #352d26;
+  box-shadow: 0 24px 80px rgb(34 25 18 / 22%);
+}
+.admin-layout dialog::backdrop { background: rgb(35 28 22 / 38%); backdrop-filter: blur(3px); }
+.admin-layout dialog h2 { margin: 0 0 12px; font: 600 20px/1.5 var(--sans); }
+.admin-layout dialog p { margin: 0 0 24px; color: #786a5e; font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+.admin-layout dialog > button { margin-top: 4px; min-height: 40px; }
+.admin-layout dialog > button + button { margin-left: 10px; }
+.admin-layout dialog[aria-labelledby*="delete"] > button:first-of-type {
+  border-color: #a84638; background: #a84638; color: #fff;
+}
+.admin-layout dialog[aria-labelledby*="delete"] > button:first-of-type:hover { background: #8e382d; }
+.admin-layout dialog button:focus-visible { outline: 2px solid #b18d6e; outline-offset: 3px; }
+@media (max-width: 480px) {
+  .admin-layout dialog { padding: 22px; }
+}
